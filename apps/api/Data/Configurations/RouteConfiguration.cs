@@ -22,6 +22,9 @@ public class RouteConfiguration : IEntityTypeConfiguration<ClimbRoute>
             .HasConstraintName("fk_routes_users_user_id")
             .OnDelete(DeleteBehavior.Restrict);
         e.HasIndex(x => x.BoardId).HasDatabaseName("idx_routes_board_id");
+        e.HasOne(x => x.Board).WithMany(b => b.Routes)
+            .HasForeignKey(x => x.BoardId)
+            .OnDelete(DeleteBehavior.Cascade);
         e.HasMany(x => x.RouteHolds)
             .WithOne(rh => rh.Route)
             .HasForeignKey(rh => rh.RouteId)

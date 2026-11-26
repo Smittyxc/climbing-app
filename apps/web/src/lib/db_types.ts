@@ -51,7 +51,17 @@ export interface UserProfile {
   email: string | null;
   first_name: string | null;
   last_name: string | null;
-  default_board_id: string | null;
 }
 
 export type User = UserProfile;
+
+export interface Send {
+  id: string;
+  route_id: string;
+  route_name: string;
+  grade: string | null;
+  board_id: string | null;
+  board_name: string | null;
+  sent_at: string;
+  attempts: number | null;
+}

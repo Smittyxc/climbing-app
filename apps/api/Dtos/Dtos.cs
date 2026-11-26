@@ -48,6 +48,23 @@ public class CompleteRouteHoldDto
     public HoldDto Hold { get; set; } = new();
 }
 
+public class SendDto
+{
+    public Guid Id { get; set; }
+    public Guid RouteId { get; set; }
+    public string RouteName { get; set; } = "";
+    public string? Grade { get; set; }
+    public Guid? BoardId { get; set; }
+    public string? BoardName { get; set; }
+    public DateTime SentAt { get; set; }
+    public int? Attempts { get; set; }
+}
+
+public class MarkSendRequest
+{
+    public int? Attempts { get; set; }
+}
+
 public class CreateRouteRequest
 {
     public Guid BoardId { get; set; }
@@ -70,11 +87,6 @@ public class RouteHoldInput
 public class AddRouteHoldsRequest
 {
     public List<RouteHoldInput> Holds { get; set; } = new();
-}
-
-public class UpdateUserRequest
-{
-    public Guid? DefaultBoardId { get; set; }
 }
 
 public class DetectedHold

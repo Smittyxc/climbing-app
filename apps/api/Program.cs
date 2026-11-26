@@ -9,8 +9,7 @@ using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Firebase Admin SDK verifies client ID tokens. On GCP this uses Application Default
-// Credentials automatically; locally, set GOOGLE_APPLICATION_CREDENTIALS to a SA key.
+// Instantiate Firebase authentication
 try
 {
     FirebaseApp.Create(new AppOptions
@@ -35,7 +34,7 @@ builder.Services.AddScoped<IRouteService, RouteService>();
 builder.Services.AddSingleton<IStorageService, GcsStorageService>();
 builder.Services.AddHttpClient<IDetectorClient, DetectorClient>();
 
-// CORS: comma-separated allowlist (Vercel prod origin + localhost during dev)
+// Permit production and dev API access
 var allowedOrigins = (builder.Configuration["AllowedOrigins"] ?? "http://localhost:5173")
     .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 
@@ -59,14 +58,13 @@ builder.Services
 
 builder.Services.AddOpenApi();
 
-// Migrate-only mode: runs pending EF migrations and exits (used by the Cloud Run Job
-// in the Cloud Build pipeline, and handy for local dev).
+// Migrate-only mode: runs pending EF migrations during Cloud Build re-deployments
 var migrateOnly = args.Contains("--migrate-only", StringComparer.OrdinalIgnoreCase)
     || string.Equals(builder.Configuration["MIGRATE_ONLY"], "true", StringComparison.OrdinalIgnoreCase);
 
 var app = builder.Build();
 
-// Opt-in migration on startup (handy for local dev; CI uses the migrate-only job).
+// If Cloud Build is migrating the DB, perform migration then exit
 if (migrateOnly
     || string.Equals(app.Configuration["RUN_MIGRATIONS"], "true", StringComparison.OrdinalIgnoreCase))
 {
@@ -98,7 +96,7 @@ if (migrateOnly)
 
 app.UseCors();
 
-// Translate unauthenticated/unauthorised domain errors into HTTP 401.
+// Translate unauthenticated errors into HTTP 401.
 app.Use(async (context, next) =>
 {
     try
@@ -112,7 +110,6 @@ app.Use(async (context, next) =>
 });
 
 app.UseMiddleware<FirebaseAuthMiddleware>();
-
 app.MapControllers();
 app.MapOpenApi();
 app.MapScalarApiReference();

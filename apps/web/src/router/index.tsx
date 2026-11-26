@@ -10,6 +10,7 @@ import BoardBuilder from "@/pages/BoardBuilderPage.tsx";
 import RoutesPage from "@/pages/RoutePage.tsx";
 import ClimbPage from "@/pages/ClimbPage.tsx";
 import ClimbDisplay from "@/pages/ClimbDisplayPage.tsx";
+import LogPage from "@/pages/LogPage.tsx";
 
 const router = createBrowserRouter([
   {
@@ -53,6 +54,10 @@ const router = createBrowserRouter([
           {
             path: "/climb/:boardId/:routeId",
             element: <ClimbDisplay />
+          },
+          {
+            path: "/log",
+            element: <LogPage />
           }
 
         ],

@@ -16,6 +16,9 @@ public interface IRouteService
     Task<bool> DeleteAsync(string uid, Guid id, CancellationToken ct);
     Task DeleteHoldsAsync(string uid, Guid routeId, CancellationToken ct);
     Task AddHoldsAsync(string uid, Guid routeId, IEnumerable<RouteHoldInput> holds, CancellationToken ct);
+    Task<List<SendDto>> GetSendsAsync(string uid, CancellationToken ct);
+    Task<SendDto?> AddSendAsync(string uid, Guid routeId, int? attempts, CancellationToken ct);
+    Task<bool> DeleteSendAsync(string uid, Guid sendId, CancellationToken ct);
 }
 
 public class RouteService : IRouteService
@@ -148,6 +151,47 @@ public class RouteService : IRouteService
         await _db.SaveChangesAsync(ct);
     }
 
+    public async Task<List<SendDto>> GetSendsAsync(string uid, CancellationToken ct)
+    {
+        var sends = await _db.RouteSends
+            .Include(s => s.Route).ThenInclude(r => r.Board)
+            .Where(s => s.UserId == uid)
+            .OrderByDescending(s => s.SentAt)
+            .ToListAsync(ct);
+
+        return sends.Select(s => ToSendDto(s, s.Route)).ToList();
+    }
+
+    public async Task<SendDto?> AddSendAsync(string uid, Guid routeId, int? attempts, CancellationToken ct)
+    {
+        var route = await _db.Routes.Include(r => r.Board)
+            .FirstOrDefaultAsync(r => r.Id == routeId && r.UserId == uid, ct);
+        if (route is null) return null;
+
+        var send = new RouteSend
+        {
+            Id = Guid.NewGuid(),
+            RouteId = routeId,
+            UserId = uid,
+            SentAt = DateTime.UtcNow,
+            Attempts = attempts,
+        };
+        _db.RouteSends.Add(send);
+        await _db.SaveChangesAsync(ct);
+        return ToSendDto(send, route);
+    }
+
+    public async Task<bool> DeleteSendAsync(string uid, Guid sendId, CancellationToken ct)
+    {
+        var send = await _db.RouteSends
+            .FirstOrDefaultAsync(s => s.Id == sendId && s.UserId == uid, ct);
+        if (send is null) return false; // not found or not yours — 404 either way
+
+        _db.RouteSends.Remove(send);
+        await _db.SaveChangesAsync(ct);
+        return true;
+    }
+
     private Task<bool> OwnsRouteAsync(string uid, Guid routeId, CancellationToken ct)
         => _db.Routes.AnyAsync(r => r.Id == routeId && r.UserId == uid, ct);
 
@@ -165,5 +209,17 @@ public class RouteService : IRouteService
         Name = r.Name,
         Grade = r.Grade,
         CreatedAt = r.CreatedAt,
+    };
+
+    private static SendDto ToSendDto(RouteSend send, ClimbRoute route) => new()
+    {
+        Id = send.Id,
+        RouteId = send.RouteId,
+        RouteName = route.Name,
+        Grade = route.Grade,
+        BoardId = route.BoardId,
+        BoardName = route.Board?.Name,
+        SentAt = send.SentAt,
+        Attempts = send.Attempts,
     };
 }

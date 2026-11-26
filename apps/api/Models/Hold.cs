@@ -4,7 +4,6 @@ public class Hold
 {
     public Guid Id { get; set; }
     public Guid? BoardId { get; set; }
-    /// <summary>Normalized (0..1) center X of the bounding box.</summary>
     public double XCenter { get; set; }
     public double YCenter { get; set; }
     public double Width { get; set; }

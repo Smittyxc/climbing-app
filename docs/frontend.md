@@ -61,7 +61,7 @@ Page (useQuery / useMutation)
 `Providers.tsx` wraps the tree in `SessionProvider` (in `context/SessionContext.tsx`):
 - `onAuthStateChanged` populates `session = { user: { id, email, user_metadata } }`.
 - `getUserProfile()` (→ `GET /api/user`) returns the profile row the API upserts on first
-  call; `default_board_id` populates `defaultBoard`.
+  call; the fetch gates app loading (its data is currently unused by the context).
 - While auth/profile load, `LoadingPage` is shown.
 - `signOutUser()` calls Firebase `signOut`.
 
@@ -77,12 +77,13 @@ shell for protected pages.
 |------|------|---------|
 | `/` | `HomePage` | public landing |
 | `/auth` | `AuthPage` | login / register |
-| `/protected` | `ProtectedPage` | dashboard: welcome, default-board selector, quick links |
-| `/boards` | `BoardBuilderPage` | create board (upload + auto-detect) and list boards |
-| `/routes` | `RoutePage` | list routes; pick a board to start a new route |
+| `/protected` | `ProtectedPage` | dashboard: welcome + quick links |
+| `/boards` | `BoardBuilderPage` | create board (upload + auto-detect), list boards, delete a board |
+| `/routes` | `RoutePage` | list routes (filter by board); pick a board to start a new route |
 | `/routes/:boardId/:routeId` | `RouteBuilderPage` | build/edit a route (`routeId = new` to create) |
-| `/climb` | `ClimbPage` | list routes sorted by grade |
+| `/climb` | `ClimbPage` | list routes by grade (filter by board, sent ✓ badge) |
 | `/climb/:boardId/:routeId` | `ClimbDisplayPage` | view a route (read-only canvas) |
+| `/log` | `LogPage` | the user's send log (all entries, delete/undo per entry) |
 
 ## Features
 
@@ -90,6 +91,8 @@ shell for protected pages.
 Pick a name + wall image and submit. A single mutation calls `uploadBoardAndDetect`
 (`POST /api/boards`), which stores the image, runs detection, and persists holds. On
 success the board list is invalidated. **No JSON file upload** — detection is automatic.
+Each board row has a delete button (`AlertDialog` confirm → `DELETE /api/boards/{id}`);
+deleting cascades holds + routes and removes the GCS image.
 
 ### Build a route — `RouteBuilderPage`
 - Loads the board with holds (`getBoardWithHolds`) and, when editing, the route + its holds.
@@ -100,6 +103,17 @@ success the board list is invalidated. **No JSON file upload** — detection is 
 ### View a route — `ClimbDisplayPage`
 `getCompleteRoute` returns route holds joined with hold geometry; the canvas renders it in
 view-only mode with a darkened mask and colored overlays.
+
+### Log a send — `KonvaHeader` (view mode)
+The green check opens a small dialog: optional attempt count + **Log** (`POST
+/api/routes/{id}/sends`, appends a logbook entry). Add-only — the list and deletes live
+on `LogPage`.
+
+### Send log — `LogPage` (`/log`)
+`getSends()` (`GET /api/sends`) lists every logged send (route, grade, board, date,
+attempts), newest first. Each entry has a delete button (`DELETE /api/sends/{id}`) that
+removes just that entry. The same `['sends']` query also powers the sent ✓ badge on
+`ClimbPage` and the board filter on `RoutePage`/`ClimbPage` is client-side.
 
 ### Canvas — `KonvaDisplay.tsx`
 - Loads the image with `use-image`, scales the Konva `Stage` to fit the window.
@@ -134,5 +148,4 @@ Hosted on Vercel (`vercel.json` rewrites all routes to `index.html`). Set the sa
 `VITE_*` vars in the Vercel project; add the Vercel origin to the API's `AllowedOrigins`.
 
 ## Notes
-- `getBoardById` in `api/queries.ts` is currently unused — removable.
 - No test tooling is set up in this app yet (see `docs/TODO.md`).

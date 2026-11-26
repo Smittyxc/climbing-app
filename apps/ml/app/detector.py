@@ -21,9 +21,8 @@ IMGSZ = int(os.getenv("IMGSZ", "1280"))
 SAHI_CONF = float(os.getenv("SAHI_CONF", "0.45"))
 SAHI_OVERLAP = float(os.getenv("SAHI_OVERLAP", "0.2"))
 
-# Detections whose area exceeds this fraction of the image are discarded.
-MAX_BOX_AREA_FRACTION = float(os.getenv("MAX_BOX_AREA_FRACTION", "0.04"))
-
+# Filter to remove large bounding box hallucinations
+MAX_BOX_SIZE = float(os.getenv("MAX_BOX_AREA_FRACTION", "0.04"))
 
 class HoldDetector:
     def __init__(self) -> None:
@@ -57,7 +56,7 @@ class HoldDetector:
         else:
             holds = self._detect_yolo(np.asarray(image))
 
-        holds = [h for h in holds if h["width"] * h["height"] <= MAX_BOX_AREA_FRACTION]
+        holds = [h for h in holds if h["width"] * h["height"] <= MAX_BOX_SIZE]
 
         return {
             "image_width": width,

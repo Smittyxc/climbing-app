@@ -165,15 +165,45 @@ namespace ClimbingApp.Api.Migrations
                     b.ToTable("route_holds", (string)null);
                 });
 
+            modelBuilder.Entity("ClimbingApp.Api.Models.RouteSend", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<int?>("Attempts")
+                        .HasColumnType("integer")
+                        .HasColumnName("attempts");
+
+                    b.Property<Guid>("RouteId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("route_id");
+
+                    b.Property<DateTime>("SentAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("sent_at");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RouteId")
+                        .HasDatabaseName("idx_route_sends_route_id");
+
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("idx_route_sends_user_id");
+
+                    b.ToTable("route_sends", (string)null);
+                });
+
             modelBuilder.Entity("ClimbingApp.Api.Models.UserProfile", b =>
                 {
                     b.Property<string>("Id")
                         .HasColumnType("text")
                         .HasColumnName("id");
-
-                    b.Property<Guid?>("DefaultBoardId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("default_board_id");
 
                     b.Property<string>("Email")
                         .HasColumnType("text")
@@ -188,8 +218,6 @@ namespace ClimbingApp.Api.Migrations
                         .HasColumnName("last_name");
 
                     b.HasKey("Id");
-
-                    b.HasIndex("DefaultBoardId");
 
                     b.ToTable("users", (string)null);
                 });
@@ -207,7 +235,8 @@ namespace ClimbingApp.Api.Migrations
                 {
                     b.HasOne("ClimbingApp.Api.Models.Board", "Board")
                         .WithMany("Routes")
-                        .HasForeignKey("BoardId");
+                        .HasForeignKey("BoardId")
+                        .OnDelete(DeleteBehavior.Cascade);
 
                     b.HasOne("ClimbingApp.Api.Models.UserProfile", null)
                         .WithMany()
@@ -247,13 +276,23 @@ namespace ClimbingApp.Api.Migrations
                     b.Navigation("Route");
                 });
 
-            modelBuilder.Entity("ClimbingApp.Api.Models.UserProfile", b =>
+            modelBuilder.Entity("ClimbingApp.Api.Models.RouteSend", b =>
                 {
-                    b.HasOne("ClimbingApp.Api.Models.Board", null)
+                    b.HasOne("ClimbingApp.Api.Models.ClimbRoute", "Route")
                         .WithMany()
-                        .HasForeignKey("DefaultBoardId")
-                        .OnDelete(DeleteBehavior.SetNull)
-                        .HasConstraintName("fk_users_boards_default_board_id");
+                        .HasForeignKey("RouteId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_route_sends_routes_route_id");
+
+                    b.HasOne("ClimbingApp.Api.Models.UserProfile", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_route_sends_users_user_id");
+
+                    b.Navigation("Route");
                 });
 
             modelBuilder.Entity("ClimbingApp.Api.Models.Board", b =>

@@ -29,6 +29,8 @@ public class FirebaseAuthMiddleware
                 context.Items[EmailKey] = email;
 
                 var users = context.RequestServices.GetRequiredService<UserService>();
+
+                // Provision user in 'users' table, keeping in sync with Firebase Auth
                 await users.GetOrCreateAsync(decoded.Uid, email, context.RequestAborted);
             }
             catch (Exception ex) when (ex is FirebaseException or OperationCanceledException)
@@ -41,6 +43,7 @@ public class FirebaseAuthMiddleware
     }
 }
 
+// Add additional authentication helper to verify User in HTTP requests
 public static class HttpContextExtensions
 {
     public static string GetUserId(this HttpContext context)

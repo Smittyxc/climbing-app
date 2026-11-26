@@ -21,13 +21,4 @@ public class UserController : ControllerBase
         var profile = await _users.GetOrCreateAsync(uid, HttpContext.GetUserEmail(), ct);
         return Ok(profile);
     }
-
-    [HttpPatch]
-    public async Task<ActionResult<UserProfile>> Patch([FromBody] UpdateUserRequest request, CancellationToken ct)
-    {
-        var uid = HttpContext.GetUserId();
-        await _users.UpdateDefaultBoardAsync(uid, request.DefaultBoardId, ct);
-        var profile = await _users.GetOrCreateAsync(uid, HttpContext.GetUserEmail(), ct);
-        return Ok(profile);
-    }
 }

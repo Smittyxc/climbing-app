@@ -14,7 +14,7 @@ interface RequestOptions {
   method?: string;
   body?: BodyInit;
   headers?: HeadersInit;
-  /** Attach the Firebase ID token (default true). */
+  /** Attach the Firebase ID token */
   auth?: boolean;
 }
 

@@ -82,4 +82,13 @@ public class RoutesController : ControllerBase
         await _routes.DeleteHoldsAsync(uid, id, ct);
         return NoContent();
     }
+
+    [HttpPost("{id:guid}/sends")]
+    public async Task<ActionResult<SendDto>> AddSend(Guid id, [FromBody] MarkSendRequest? request, CancellationToken ct)
+    {
+        if (request?.Attempts is < 1) return BadRequest("Attempts must be at least 1.");
+        var uid = HttpContext.GetUserId();
+        var send = await _routes.AddSendAsync(uid, id, request?.Attempts, ct);
+        return send is null ? NotFound() : StatusCode(StatusCodes.Status201Created, send);
+    }
 }

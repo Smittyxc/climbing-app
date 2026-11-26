@@ -7,15 +7,12 @@ import type {
   Route,
   RouteHold,
   RouteHoldInsert,
+  Send,
   UserProfile,
 } from '@/lib/db_types';
 
 export async function getUserBoards(): Promise<Board[]> {
   return api.get<Board[]>('/api/boards');
-}
-
-export async function getBoardById(id: string): Promise<Board> {
-  return api.get<Board>(`/api/boards/${id}`);
 }
 
 export async function getBoardWithHolds(boardId: string | null): Promise<BoardWithHolds | null> {
@@ -33,6 +30,10 @@ export async function uploadBoardAndDetect(name: string, image: File): Promise<B
   form.append('name', name);
   form.append('image', image);
   return api.postForm<BoardWithHolds>('/api/boards', form);
+}
+
+export async function deleteBoard(boardId: string): Promise<void> {
+  await api.delete(`/api/boards/${boardId}`);
 }
 
 export async function getUserRoutes(): Promise<Route[]> {
@@ -93,6 +94,14 @@ export async function addRouteHolds(payload: RouteHoldInsert[]): Promise<void> {
   });
 }
 
-export async function updateUserDefaultBoard(boardId: string | null): Promise<void> {
-  await api.patch('/api/user', { default_board_id: boardId });
+export async function getSends(): Promise<Send[]> {
+  return api.get<Send[]>('/api/sends');
+}
+
+export async function addSend(routeId: string, attempts: number | null): Promise<Send> {
+  return api.post<Send>(`/api/routes/${routeId}/sends`, attempts === null ? {} : { attempts });
+}
+
+export async function deleteSend(sendId: string): Promise<void> {
+  await api.delete(`/api/sends/${sendId}`);
 }

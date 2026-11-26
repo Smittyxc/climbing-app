@@ -1,53 +1,20 @@
 import { Link, useNavigate } from "react-router-dom";
 import { useSession } from "../context/SessionContext";
 import { Button } from "@/components/ui/button";
-import { getUserBoards, updateUserDefaultBoard } from "@/api/queries";
-import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { LogOut, Mountain, LayoutDashboard, Settings2, Activity } from "lucide-react";
-import { useQuery } from "@tanstack/react-query";
-import { Skeleton } from "@/components/ui/skeleton";
-import { toast } from "sonner";
+import { Card, CardContent } from "@/components/ui/card";
+import { LogOut, Mountain, LayoutDashboard, Activity } from "lucide-react";
 
 const ProtectedPage = () => {
-  const { session, setDefaultBoard, defaultBoard, signOutUser } = useSession();
-  const userId = session?.user.id || "";
+  const { session, signOutUser } = useSession();
   const navigate = useNavigate();
 
   const firstName = session?.user?.user_metadata?.first_name
     || session?.user?.email?.split('@')[0]
     || "Climber";
 
-  const { data: boards = [], isLoading } = useQuery({
-    queryKey: ['boards', userId],
-    queryFn: () => getUserBoards(),
-    enabled: !!userId,
-  });
-
-  const boardItems = boards.map((board) => ({
-    value: board.id,
-    label: board.name,
-  }));
-
-  const handleBoardSelect = async (value: string) => {
-    const newValue = value === "unselected" ? null : value;
-
-    try {
-      await updateUserDefaultBoard(newValue);
-      setDefaultBoard(newValue);
-
-    } catch (error) {
-      console.error("Failed to update default board", error);
-      toast.error("Failed to update default board");
-    }
-  };
-
-  // const defaultBoardName = boardItems.find(board => board.value === defaultBoard)?.label;
-
   return (
     <div className="relative min-h-screen w-full max-w-md mx-auto flex flex-col bg-background">
 
-      {/* Sleek App Header */}
       <header className="sticky top-0 z-10 bg-slate-800  border-b px-5 py-4 flex justify-between items-center">
         <div className="flex items-center gap-2 text-white">
           <Mountain className="w-6 h-6" />
@@ -71,43 +38,6 @@ const ProtectedPage = () => {
           <h2 className="text-3xl font-bold tracking-tight">Welcome back,</h2>
           <h2 className="text-3xl font-bold text-primary">{firstName}</h2>
         </section>
-
-        {/* Active Board Card - Highlights the current context */}
-        <Card className={`border-2 transition-colors ${defaultBoard ? 'border-primary/50 bg-primary/5' : 'border-border'}`}>
-          <CardHeader className="pb-3">
-            <CardTitle className="text-lg flex items-center gap-2">
-              <Settings2 className="w-5 h-5 text-muted-foreground" />
-              Active Board
-            </CardTitle>
-            <CardDescription>
-              Set the wall you are currently climbing on.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            {isLoading ? (
-              <Skeleton className="h-10 w-full rounded-md" />
-            ) : (
-              <Select onValueChange={handleBoardSelect} value={defaultBoard || 'unselected'}>
-                <SelectTrigger className="w-full bg-background">
-                  <SelectValue placeholder="Select a board..." />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectGroup>
-                    {/* Value changed to 'unselected' to match your function logic! */}
-                    <SelectItem value="unselected" className="italic text-muted-foreground">
-                      None
-                    </SelectItem>
-                    {boardItems.map(board => (
-                      <SelectItem key={board.value} value={board.value}>
-                        {board.label}
-                      </SelectItem>
-                    ))}
-                  </SelectGroup>
-                </SelectContent>
-              </Select>
-            )}
-          </CardContent>
-        </Card>
 
         {/* Quick Actions Grid */}
         <section className="space-y-3">

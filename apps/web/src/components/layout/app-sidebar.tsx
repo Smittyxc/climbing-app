@@ -6,6 +6,7 @@ import {
   Layers,
   LayoutDashboardIcon,
   Mountain,
+  Trophy,
 } from "lucide-react";
 
 import { NavMain } from "@/components/layout/nav-main";
@@ -46,6 +47,11 @@ const data = {
       title: "Climb",
       url: "/climb",
       icon: Mountain,
+    },
+    {
+      title: "Log",
+      url: "/log",
+      icon: Trophy,
     },
   ],
   documents: [

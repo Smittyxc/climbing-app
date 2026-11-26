@@ -14,6 +14,7 @@ resource "google_project_service" "apis" {
   disable_on_destroy = false
 }
 
+// Google Artifact Registry for Docker container image storage
 resource "google_artifact_registry_repository" "app" {
   location      = var.default_region
   repository_id = "climbing-app"
@@ -29,14 +30,14 @@ resource "google_artifact_registry_repository" "app" {
 }
 
 resource "google_storage_bucket" "images" {
-  name          = "cis437-project-514314-climbing-images"
+  name          = "${var.project_id}-climbing-images"
   location      = var.default_region
   storage_class = "STANDARD"
 
   uniform_bucket_level_access = true
-
+  // Frontend renders image in Konva, CORS needed
   cors {
-    origin          = ["*"]
+    origin          = ["https://climbing-app-swart.vercel.app"]
     method          = ["GET"]
     response_header = ["Content-Type"]
     max_age_seconds = 3600
@@ -53,6 +54,7 @@ resource "random_password" "db_root" {
   special = false
 }
 
+// Least privileged user for database access
 resource "google_sql_user" "app" {
   name     = "climbing_app"
   instance = google_sql_database_instance.db.name
@@ -104,6 +106,7 @@ resource "google_service_account" "ml_sa" {
   display_name = "ML Service Account"
 }
 
+// Provide required permissions to Cloud Run API
 resource "google_project_iam_member" "app_api" {
   for_each = toset([
     "roles/cloudsql.client",
@@ -125,6 +128,8 @@ resource "google_cloud_run_v2_service" "ml" {
 
   scaling {
     max_instance_count = 2
+    # to add for demo
+    # min_instance_count = 1
   }
 
   template {
@@ -170,11 +175,11 @@ resource "google_cloud_run_v2_service" "api" {
       }
       env {
         name  = "GCS_BUCKET_NAME"
-        value = "${var.project_id}-climbing-images" # matches the M2 bucket name
+        value = "${var.project_id}-climbing-images"
       }
       env {
         name  = "CLOUD_SQL_CONNECTION_NAME"
-        value = google_sql_database_instance.db.connection_name # reference, not literal
+        value = google_sql_database_instance.db.connection_name
       }
       env {
         name  = "CLOUD_SQL_DB"
@@ -190,7 +195,7 @@ resource "google_cloud_run_v2_service" "api" {
       }
       env {
         name  = "AllowedOrigins"
-        value = "https://climbing-app-swart.vercel.app"
+        value = "https://climbing-app-swart.vercel.app,http://localhost:5173"
       }
       env {
         name  = "ML_SERVICE_URL"
@@ -214,6 +219,7 @@ resource "google_cloud_run_v2_service" "api" {
   }
 }
 
+// Allow Cloud Run API to trigger Cloud Run ML instance
 resource "google_cloud_run_v2_service_iam_member" "app_api" {
   name     = google_cloud_run_v2_service.ml.name
   role     = "roles/run.invoker"
@@ -237,12 +243,14 @@ resource "google_project_iam_member" "cloudbuild_trigger" {
   for_each = toset([
     "roles/cloudbuild.builds.builder",
     "roles/run.admin",
+    "roles/artifactregistry.writer"
   ])
   project = var.project_id
   role    = each.key
   member  = "serviceAccount:${google_service_account.cloudbuild_trigger.email}"
 }
 
+// Allow Cloud Build to "act as" the API and ML services so they can re-deploy
 resource "google_service_account_iam_member" "cloudbuild_actas_api" {
   service_account_id = google_service_account.api_sa.name
   role               = "roles/iam.serviceAccountUser"

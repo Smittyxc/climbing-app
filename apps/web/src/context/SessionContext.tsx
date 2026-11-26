@@ -17,14 +17,10 @@ export interface AppSession {
 
 const SessionContext = createContext<{
   session: AppSession | null;
-  defaultBoard: string | null;
-  setDefaultBoard: (boardId: string | null) => void;
   signOutUser: () => Promise<void>;
 }>({
   session: null,
-  defaultBoard: null,
-  setDefaultBoard: () => { },
-  signOutUser: async () => { },
+  signOutUser: async () => {},
 });
 
 // eslint-disable-next-line react-refresh/only-export-components
@@ -40,7 +36,6 @@ type Props = { children: React.ReactNode };
 
 export const SessionProvider = ({ children }: Props) => {
   const [session, setSession] = useState<AppSession | null>(null);
-  const [defaultBoard, setDefaultBoard] = useState<string | null>(null);
   const [isAuthLoading, setIsAuthLoading] = useState(true);
 
   useEffect(() => {
@@ -62,22 +57,13 @@ export const SessionProvider = ({ children }: Props) => {
     return unsubscribe;
   }, []);
 
-  const {
-    data: userProfile,
-    isLoading: isProfileLoading
-  } = useQuery({
+  // The profile fetch still gates app loading (it creates the profile row on
+  // first login); its data is no longer needed here now that default board is gone.
+  const { isLoading: isProfileLoading } = useQuery({
     queryKey: ['userProfile', session?.user.id],
     queryFn: () => getUserProfile(),
     enabled: !!session?.user.id,
   });
-
-  useEffect(() => {
-    if (userProfile) {
-      setDefaultBoard(userProfile.default_board_id);
-    } else if (!session) {
-      setDefaultBoard(null);
-    }
-  }, [userProfile, session]);
 
   const signOutUser = async () => {
     await signOut(auth);
@@ -87,7 +73,7 @@ export const SessionProvider = ({ children }: Props) => {
   const isAppLoading = isAuthLoading || (!!session?.user.id && isProfileLoading);
 
   return (
-    <SessionContext.Provider value={{ session, defaultBoard, setDefaultBoard, signOutUser }}>
+    <SessionContext.Provider value={{ session, signOutUser }}>
       {isAppLoading ? <LoadingPage /> : children}
     </SessionContext.Provider>
   );

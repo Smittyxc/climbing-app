@@ -4,15 +4,27 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Alert, AlertDescription } from '@/components/ui/alert';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from '@/components/ui/alert-dialog';
 import { useSession } from '@/context/SessionContext';
-import { getUserBoards, uploadBoardAndDetect } from '@/api/queries';
+import { getUserBoards, uploadBoardAndDetect, deleteBoard } from '@/api/queries';
 import { Skeleton } from '@/components/ui/skeleton';
-import { ImageIcon, LayoutDashboard, Plus } from 'lucide-react';
+import { ImageIcon, LayoutDashboard, Plus, Trash2 } from 'lucide-react';
+import { toast } from 'sonner';
 
 export default function BoardBuilder() {
   const { session } = useSession();
   const user = session?.user;
-  const queryClient = useQueryClient(); // Used to trigger cache invalidation
+  const queryClient = useQueryClient();
 
   const [boardName, setBoardName] = useState('');
   const [imageFile, setImageFile] = useState<File | null>(null);
@@ -45,12 +57,21 @@ export default function BoardBuilder() {
     }
   });
 
+  const deleteBoardMutation = useMutation({
+    mutationFn: (boardId: string) => deleteBoard(boardId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['boards', user?.id] });
+      queryClient.invalidateQueries({ queryKey: ['routes', user?.id] });
+      toast.success('Deleted board');
+    },
+    onError: () => toast.error('Failed to delete board'),
+  });
+
   const isFormValid = boardName.trim() !== '' && imageFile !== null;
 
   return (
     <div className="relative min-h-screen w-full max-w-2xl mx-auto flex flex-col bg-background">
 
-      {/* Sticky Header */}
       <header className="sticky top-0 z-10 bg-slate-800 text-white shadow-md border-b px-6 py-5">
         <h1 className="text-3xl font-bold tracking-tight">Manage Boards</h1>
       </header>
@@ -154,6 +175,40 @@ export default function BoardBuilder() {
                       {board.name}
                     </span>
                   </div>
+                  <AlertDialog>
+                    <AlertDialogTrigger asChild>
+                      <Button
+                        size="icon"
+                        variant="ghost"
+                        className="text-red-500 hover:text-red-400 hover:bg-red-500/10 shrink-0"
+                        aria-label={`Delete ${board.name}`}
+                        title="Delete Board"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </Button>
+                    </AlertDialogTrigger>
+                    <AlertDialogContent>
+                      <AlertDialogHeader>
+                        <AlertDialogTitle>Delete “{board.name}”?</AlertDialogTitle>
+                        <AlertDialogDescription>
+                          This permanently removes the wall image, its detected
+                          holds, and all routes built on it. This cannot be undone.
+                        </AlertDialogDescription>
+                      </AlertDialogHeader>
+                      <AlertDialogFooter>
+                        <AlertDialogCancel>Cancel</AlertDialogCancel>
+                        <AlertDialogAction
+                          className="bg-destructive text-white hover:bg-destructive/90"
+                          onClick={(e) => {
+                            e.preventDefault();
+                            deleteBoardMutation.mutate(board.id);
+                          }}
+                        >
+                          Delete
+                        </AlertDialogAction>
+                      </AlertDialogFooter>
+                    </AlertDialogContent>
+                  </AlertDialog>
                 </div>
               ))
             )}

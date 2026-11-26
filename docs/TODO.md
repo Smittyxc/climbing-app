@@ -39,6 +39,9 @@ Legend: `[ ]` todo, `[~]` needs verification, `[x]` done.
       Restrict constraints).
 - [x] Migrations applied to Cloud SQL via the CI migrate job (`climbing-api-migrate`),
       verified: all five tables present. (`--migrate-only` exits 0/1 verified in CI.)
+      Note: pending migration `AddSendsAndCascadeDeletes` (2026-11-26, not yet applied to
+      Cloud SQL) drops `users.default_board_id`, makes `routes.board_id` cascade on board
+      delete, and adds `route_sends`. It will apply on the next API deploy.
 - [x] Scalar UI renders at `/scalar`; OpenAPI doc at `/openapi/v1.json` (snake_case).
 - [x] EF Core 10 + Npgsql 10.0.3 + FirebaseAdmin 3.7.0 + GCS 4.16.0 on net10.
 
@@ -46,8 +49,9 @@ Legend: `[ ]` todo, `[~]` needs verification, `[x]` done.
 
 - [x] YOLO mode verified **in production** (upload → detect flow returns normalized
       holds; boards render with detected holds).
-- [ ] SAHI mode is still **entirely unverified** — either test it
-      (`INFERENCE_MODE=sahi`) or pin `yolo` explicitly for the demo.
+- [x] SAHI vs YOLO — **resolved: ship YOLO.** `INFERENCE_MODE=yolo` stays pinned in
+      Terraform (production-verified). The SAHI code path in `detector.py` remains but is
+      **unverified** — do not enable it without a local test run against a fixture image.
 - [~] Large-box filter threshold (0.04) — real detections pass it; not yet tuned
       against a controlled sample.
 - [ ] Keep `min-instances=0` for now; set **`min-instances=1` on the ML service just
@@ -66,7 +70,7 @@ Legend: `[ ]` todo, `[~]` needs verification, `[x]` done.
 
 ## 5. Follow-ups / cleanups (not blocking)
 
-- [ ] Remove unused `getBoardById` from `apps/web/src/api/queries.ts`.
+- [x] Remove unused `getBoardById` from `apps/web/src/api/queries.ts` (removed 2026-11-26).
 - [ ] Decide on a native Postgres `hold_type` enum vs the current text column.
 - [ ] Add tests:
       - API: xUnit + `WebApplicationFactory` for controller/service behavior.
@@ -107,8 +111,9 @@ Legend: `[ ]` todo, `[~]` needs verification, `[x]` done.
 
 ## 7. Remaining work — suggested order
 
-1. **Demo-day items** (cheap, high impact): ML `min-instances=1` just before the demo;
-   settle the SAHI-vs-yolo question.
+1. **Demo-day items** (cheap, high impact): ML `min-instances=1` just before the demo
+   (commented-out `min_instance_count` in `infra/terraform`, ready to uncomment).
+   SAHI-vs-yolo is settled — see §3.
 2. **Security checklist** — work through `docs/security.md` §12 in order:
    ML `--ingress=internal`, Cloud SQL private IP + VPC connector, bucket
    public-access-prevention + tightened bucket CORS, IAM scoping to specific
@@ -134,3 +139,18 @@ The API was moved to **.NET 10** (current LTS):
 
 No application-code changes were required beyond the OpenAPI swap; the EF Core,
 Npgsql, FirebaseAdmin, and GCS usages are unchanged between 8 and 10 for this project.
+
+
+
+
+## Matt's TODO:
+- [x] Update architecture diagram with all services (Huang's comments on Bb) — partially:
+      `docs/backend.md` reflects the current service topology; PLAN.md still describes the
+      pre-Terraform plan and needs a rewrite.
+- [x] Add route send logging (2026-11-26: `route_sends` logbook, KonvaHeader add dialog,
+      `/log` page with per-entry undo)
+- [x] Filter routes by board (2026-11-26: client-side filter on RoutePage + ClimbPage)
+- [x] Delete walls and routes (2026-11-26: board delete UI + `routes.board_id` cascade
+      fixed in migration `AddSendsAndCascadeDeletes`; route delete already existed)
+- [x] Remove the default-board setting (2026-11-26: had no consumers; `default_board_id`
+      column dropped, `PATCH /api/user` removed, ProtectedPage selector removed)

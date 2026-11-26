@@ -1,4 +1,4 @@
-import { BrickWall, Home, Mountain, RouteIcon } from "lucide-react"
+import { BrickWall, Home, Mountain, RouteIcon, Trophy } from "lucide-react"
 import { Link } from "react-router-dom"
 
 const NavMobile = () => {
@@ -23,6 +23,11 @@ const NavMobile = () => {
       <Link to="/routes" className="flex flex-col items-center p-2 text-muted-foreground hover:text-primary">
         <RouteIcon className="h-5 w-5" />
         <span className="text-[10px] mt-1">Routes</span>
+      </Link>
+
+      <Link to="/log" className="flex flex-col items-center p-2 text-muted-foreground hover:text-primary">
+        <Trophy className="h-5 w-5" />
+        <span className="text-[10px] mt-1">Log</span>
       </Link>
     </nav>
   )

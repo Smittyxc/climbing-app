@@ -1,8 +1,19 @@
 import { Button } from "@/components/ui/button";
-import { deleteRoute } from "@/api/queries";
+import { deleteRoute, addSend } from "@/api/queries";
 import { CheckCircle2, ChevronLeft, Trash2 } from "lucide-react"
 import { useMatch, useNavigate, useParams } from "react-router-dom"
 import { toast } from "sonner";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { useState } from "react";
 
 interface KonvaHeaderProps {
   name: string;
@@ -17,9 +28,24 @@ export default function KonvaHeader({
   isViewOnly,
 }: KonvaHeaderProps) {
   const navigate = useNavigate()
+  const queryClient = useQueryClient()
   const isNewRoute = useMatch('/routes/:boardId/new')
   const link = isViewOnly ? '/climb' : '/routes'
   const { routeId } = useParams();
+  const [attempts, setAttempts] = useState('');
+
+  const addSendMutation = useMutation({
+    mutationFn: () => {
+      const parsed = parseInt(attempts, 10);
+      return addSend(routeId!, Number.isFinite(parsed) && parsed > 0 ? parsed : null);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['sends'] });
+      setAttempts('');
+      toast.success(`Logged a send of ${name}!`);
+    },
+    onError: () => toast.error('Failed to log send'),
+  });
 
   const handleRouteDelete = async () => {
     if (!routeId) return
@@ -67,14 +93,42 @@ export default function KonvaHeader({
       {/* Right Column: Log Ascent Button */}
       <div className="flex justify-end">
         {isViewOnly ? (
-          <button
-            onClick={() => console.log('Future Feature: Log Ascent Modal!')}
-            className="p-2 -mr-2 rounded-full text-emerald-500 hover:text-emerald-400 hover:bg-emerald-500/10 transition-colors flex items-center justify-center"
-            aria-label="Log ascent"
-            title="Log Ascent"
-          >
-            <CheckCircle2 className="w-8 h-8" />
-          </button>
+          <Dialog>
+            <DialogTrigger asChild>
+              <button
+                className="p-2 -mr-2 rounded-full text-emerald-500 hover:text-emerald-400 hover:bg-emerald-500/10 transition-colors flex items-center justify-center"
+                aria-label="Log ascent"
+                title="Log Ascent"
+              >
+                <CheckCircle2 className="w-8 h-8" />
+              </button>
+            </DialogTrigger>
+
+            <DialogContent className="sm:max-w-sm">
+              <DialogHeader>
+                <DialogTitle>Log a send</DialogTitle>
+                <DialogDescription>
+                  {name} · {grade || 'V?'}
+                </DialogDescription>
+              </DialogHeader>
+
+              <div className="flex items-center gap-2 mt-2">
+                <Input
+                  type="number"
+                  min={1}
+                  placeholder="Attempts (optional)"
+                  value={attempts}
+                  onChange={(e) => setAttempts(e.target.value)}
+                />
+                <Button
+                  onClick={() => addSendMutation.mutate()}
+                  disabled={addSendMutation.isPending}
+                >
+                  Log
+                </Button>
+              </div>
+            </DialogContent>
+          </Dialog>
         ) : isNewRoute ? (
           <div></div>
 
@@ -89,9 +143,6 @@ export default function KonvaHeader({
             <Trash2 className="w-6 h-6" />
           </Button>
         )
-
-
-
         }
       </div>
     </header>

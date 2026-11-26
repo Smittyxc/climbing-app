@@ -19,7 +19,8 @@ Program.cs                     Composition root: config, DI, middleware, endpoin
 Controllers/                   Thin HTTP layer — bind, call service, map status codes
   UserController.cs              /api/user
   BoardsController.cs            /api/boards
-  RoutesController.cs            /api/routes
+  RoutesController.cs            /api/routes (incl. POST /api/routes/{id}/sends)
+  SendsController.cs             /api/sends (log list + delete by send id)
 Services/                      Business logic
   UserService.cs                 profile upsert, default board
   BoardService.cs                upload -> GCS -> detect -> persist
@@ -89,11 +90,12 @@ service account can reach the private ML service. Off-GCP (local dev) no token i
 
 | Table | Columns | Notes |
 |-------|---------|-------|
-| `boards` | `id uuid PK`, `name`, `image_url` (GCS object), `user_id` (Firebase UID, FK→users), `image_width`, `image_height`, `created_at` | image dims enable normalized rendering |
+| `boards` | `id uuid PK`, `name`, `image_url` (GCS object), `user_id` (Firebase UID, FK→users), `image_width`, `image_height`, `created_at` | image dims enable normalized rendering; delete cascades to holds **and routes** |
 | `holds` | `id uuid PK`, `board_id FK`, `x_center`, `y_center`, `width`, `height` (all 0..1), `confidence`, `created_at` | **normalized** bounding boxes |
-| `routes` | `id uuid PK`, `board_id FK`, `user_id` (FK→users), `name`, `grade`, `created_at` | |
+| `routes` | `id uuid PK`, `board_id FK` (cascade on board delete), `user_id` (FK→users), `name`, `grade`, `created_at` | |
 | `route_holds` | `route_id FK`, `hold_id FK`, `type` (text: `hand/foot/start/end/unassigned`), PK(`route_id`,`hold_id`) | join with per-route hold role |
-| `users` | `id` (Firebase UID, text PK), `email`, `first_name`, `last_name`, `default_board_id FK` | profile upserted by the API |
+| `route_sends` | `id uuid PK`, `route_id FK` (cascade), `user_id` (FK→users), `sent_at`, `attempts?` | **logbook** — one row per logged send; repeats allowed; delete is per-entry |
+| `users` | `id` (Firebase UID, text PK), `email`, `first_name`, `last_name` | profile upserted by the API |
 
 `holds.type` is stored as **text** with a C# `HoldType` value converter (not a native
 Postgres enum) — a deliberate simplification; see `docs/TODO.md`.
@@ -104,12 +106,11 @@ All require a Firebase ID token. `{id}` is a UUID.
 
 | Method | Path | Body | Returns |
 |--------|------|------|---------|
-| GET | `/api/user` | — | `UserProfile` (creates the row on first call) |
-| PATCH | `/api/user` | `{ default_board_id }` | updated `UserProfile` |
+| GET | `/api/user` | — | `UserProfile` (creates the row on first call; no `PATCH` — the default-board setting was removed as it had no consumers) |
 | GET | `/api/boards` | — | `Board[]` (no holds, signed URLs) |
 | GET | `/api/boards/{id}` | — | `Board` **with** `holds` |
 | POST | `/api/boards` | multipart: `name`, `image` | `201` `Board` with `holds` |
-| DELETE | `/api/boards/{id}` | — | `204` |
+| DELETE | `/api/boards/{id}` | — | `204` (cascades holds + routes, deletes the GCS image) |
 | GET | `/api/routes` | — | `Route[]` (newest first) |
 | GET | `/api/routes/{id}` | — | `Route` |
 | GET | `/api/routes/{id}/holds` | — | `RouteHold[]` (`{route_id, hold_id, type}`) |
@@ -119,6 +120,9 @@ All require a Firebase ID token. `{id}` is a UUID.
 | DELETE | `/api/routes/{id}` | — | `204` |
 | POST | `/api/routes/{id}/holds` | `{ holds: [{ hold_id, type }] }` | `204` |
 | DELETE | `/api/routes/{id}/holds` | — | `204` |
+| POST | `/api/routes/{id}/sends` | `{ attempts? }` (≥1 if present) | `201` `Send` — appends a logbook entry |
+| GET | `/api/sends` | — | `Send[]` (the user's log, newest first, joined route/board names) |
+| DELETE | `/api/sends/{id}` | — | `204` (removes that one entry; 404 if not owned) |
 
 Non-API endpoints: `GET /health` (deployment smoke test), `/openapi/v1.json` (OpenAPI doc),
 `/scalar` (Scalar API UI). **Never name endpoints `/healthz`** (or other z-suffixed

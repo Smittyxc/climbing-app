@@ -32,26 +32,4 @@ public class UserService
         }
         return user;
     }
-
-    public async Task UpdateDefaultBoardAsync(string uid, Guid? boardId, CancellationToken ct)
-    {
-        var user = await _db.Users.FirstOrDefaultAsync(u => u.Id == uid, ct);
-        if (user is null)
-        {
-            user = new UserProfile { Id = uid };
-            _db.Users.Add(user);
-        }
-
-        if (boardId is not null)
-        {
-            var owns = await _db.Boards.AnyAsync(b => b.Id == boardId && b.UserId == uid, ct);
-            if (!owns)
-            {
-                throw new UnauthorizedAccessException("That board does not belong to you.");
-            }
-        }
-
-        user.DefaultBoardId = boardId;
-        await _db.SaveChangesAsync(ct);
-    }
 }

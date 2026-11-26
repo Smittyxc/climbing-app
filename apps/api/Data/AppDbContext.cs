@@ -11,6 +11,7 @@ public class AppDbContext : DbContext
     public DbSet<Hold> Holds => Set<Hold>();
     public DbSet<ClimbRoute> Routes => Set<ClimbRoute>();
     public DbSet<RouteHold> RouteHolds => Set<RouteHold>();
+    public DbSet<RouteSend> RouteSends => Set<RouteSend>();
     public DbSet<UserProfile> Users => Set<UserProfile>();
 
     protected override void OnModelCreating(ModelBuilder b)
