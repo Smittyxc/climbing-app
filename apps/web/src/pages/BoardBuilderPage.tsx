@@ -69,7 +69,7 @@ export default function BoardBuilder() {
   const isFormValid = boardName.trim() !== '' && imageFile !== null;
 
   return (
-    <div className="relative min-h-screen w-full max-w-2xl mx-auto flex flex-col bg-background">
+    <div className="relative min-h-screen w-full mx-auto flex flex-col bg-background">
 
       <header className="sticky top-0 z-10 bg-slate-800 text-white shadow-md border-b px-6 py-5">
         <h1 className="text-3xl font-bold tracking-tight">Manage Boards</h1>
@@ -115,7 +115,7 @@ export default function BoardBuilder() {
                 type="file"
                 accept="image/*"
                 onChange={(e) => setImageFile(e.target.files?.[0] || null)}
-                className="bg-background file:text-primary file:font-medium cursor-pointer text-sm"
+                className="bg-background file:text-primary file:font-medium cursor-pointer text-sm pt-1.5"
               />
             </div>
 

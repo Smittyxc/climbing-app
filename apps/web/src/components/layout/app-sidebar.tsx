@@ -1,7 +1,4 @@
 import {
-  ArrowUpCircleIcon,
-  ClipboardListIcon,
-  DatabaseIcon,
   Home,
   Layers,
   LayoutDashboardIcon,
@@ -52,21 +49,8 @@ const data = {
       title: "Log",
       url: "/log",
       icon: Trophy,
-    },
-  ],
-  documents: [
-    {
-      name: "Data Library",
-      url: "#",
-      icon: DatabaseIcon,
-    },
-    {
-      name: "Reports",
-      url: "#",
-      icon: ClipboardListIcon,
-    },
-
-  ],
+    }
+  ]
 };
 
 export function AppSidebar() {
@@ -80,8 +64,8 @@ export function AppSidebar() {
               className="data-[slot=sidebar-menu-button]:p-1.5!"
             >
               <a href="#">
-                <ArrowUpCircleIcon className="h-5 w-5" />
-                <span className="text-base font-semibold">Acme Inc.</span>
+                <img src="/logo.png" alt="logo" width={14} height={14} />
+                <span className="text-base font-semibold">Garage Grind</span>
               </a>
             </SidebarMenuButton>
           </SidebarMenuItem>
@@ -91,7 +75,7 @@ export function AppSidebar() {
         <NavMain items={data.navMain} />
       </SidebarContent>
       <SidebarFooter>
-        <NavUser user={data.user} />
+        <NavUser />
       </SidebarFooter>
     </Sidebar>
   );

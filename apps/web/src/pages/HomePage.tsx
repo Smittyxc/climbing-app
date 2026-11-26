@@ -13,7 +13,7 @@ const HomePage = () => {
     || "Climber";
 
   return (
-    <div className="relative min-h-screen w-full max-w-md mx-auto flex flex-col bg-background">
+    <div className="relative min-h-screen w-full mx-auto flex flex-col bg-background">
 
       <header className="sticky top-0 z-10 bg-slate-800  border-b px-5 py-4 flex justify-between items-center">
         <div className="flex items-center gap-2 text-white">
@@ -31,7 +31,7 @@ const HomePage = () => {
         </Button>
       </header>
 
-      <div className="flex-1 overflow-y-auto p-5 space-y-8 pb-24">
+      <div className="flex-1 overflow-y-auto p-5 space-y-8 pb-24 self-center">
         <section>
           <h2 className="text-3xl font-bold tracking-tight">Welcome back,</h2>
           <h2 className="text-3xl font-bold text-primary">{firstName}</h2>

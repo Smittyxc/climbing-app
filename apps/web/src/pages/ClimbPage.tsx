@@ -70,7 +70,7 @@ export default function ClimbPage() {
   }, [userRoutes, boardFilter]);
 
   return (
-    <div className="relative h-screen w-full max-w-md mx-auto flex flex-col bg-background">
+    <div className="relative h-screen w-full mx-auto flex flex-col bg-background">
 
       <header className="sticky top-0 z-10 bg-slate-800 text-white border-b px-6 py-5 shadow-md">
         <h1 className="text-3xl font-bold tracking-tight">Your Climbs</h1>

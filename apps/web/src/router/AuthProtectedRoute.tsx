@@ -17,7 +17,7 @@ const AuthProtectedRoute = () => {
     return <Navigate to="/auth" replace />
   }
   return (
-    <SidebarProvider className="md:m-0 p-0">
+    <SidebarProvider>
       <AppSidebar />
       <SidebarInset className={`relative flex-1 md:m-0 ${!(isBuilderPage || isClimbDisplayPage) ? 'pb-16 md:pb-0' : ''}`}>
         {!(isBuilderPage || isClimbDisplayPage) &&
