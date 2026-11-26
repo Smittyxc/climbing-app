@@ -100,7 +100,7 @@ export default function BoardBuilder() {
                 placeholder="e.g. Garage Kilter Clone"
                 value={boardName}
                 onChange={(e) => setBoardName(e.target.value)}
-                className="bg-background"
+                className="bg-background text-sm"
               />
             </div>
 
@@ -115,7 +115,7 @@ export default function BoardBuilder() {
                 type="file"
                 accept="image/*"
                 onChange={(e) => setImageFile(e.target.files?.[0] || null)}
-                className="bg-background file:text-primary file:font-medium cursor-pointer"
+                className="bg-background file:text-primary file:font-medium cursor-pointer text-sm"
               />
             </div>
 

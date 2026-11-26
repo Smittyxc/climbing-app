@@ -145,6 +145,7 @@ export function AuthPage() {
                     type="email"
                     placeholder="m@example.com"
                     value={email}
+                    className="text-sm"
                     onChange={(e) => setEmail(e.target.value)}
                     required
                   />
@@ -155,6 +156,7 @@ export function AuthPage() {
                     id="register-password"
                     type="password"
                     value={password}
+                    className="text-sm"
                     onChange={(e) => setPassword(e.target.value)}
                     required
                   />

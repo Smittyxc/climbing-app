@@ -35,6 +35,7 @@ resource "google_storage_bucket" "images" {
   storage_class = "STANDARD"
 
   uniform_bucket_level_access = true
+  public_access_prevention    = "enforced"
   // Frontend renders image in Konva, CORS needed
   cors {
     origin          = ["https://climbing-app-swart.vercel.app", "http://localhost:5173"]
@@ -83,6 +84,10 @@ resource "google_sql_database_instance" "db" {
     tier      = "db-f1-micro"
     edition   = "ENTERPRISE"
     disk_size = 10
+    // NOTE: going private-IP-only (ipv4_enabled = false) is deferred — it requires
+    // Private Service Access (reserved range + service networking peering) plus a
+    // VPC connector + egress on the API service, or the unix socket loses its only
+    // connectivity path. Tracked in docs/TODO.md; not a bare ip_configuration change.
   }
   deletion_protection = false
 }
@@ -96,6 +101,7 @@ output "db_connection_name" {
   value = google_sql_database_instance.db.connection_name
 }
 
+// Provision service accounts for both Cloud Runs
 resource "google_service_account" "api_sa" {
   account_id   = "api-service-account"
   display_name = "API Service Account"
@@ -106,26 +112,37 @@ resource "google_service_account" "ml_sa" {
   display_name = "ML Service Account"
 }
 
-// Provide required permissions to Cloud Run API
+// Add necessary permissions to specific roles
 resource "google_project_iam_member" "app_api" {
-  for_each = toset([
-    "roles/cloudsql.client",
-    "roles/storage.objectAdmin",
-    "roles/secretmanager.secretAccessor",
-    "roles/iam.serviceAccountTokenCreator"
-  ])
-
   project = var.project_id
-  role    = each.key
+  role    = "roles/cloudsql.client"
   member  = "serviceAccount:${google_service_account.api_sa.email}"
+}
+
+resource "google_storage_bucket_iam_member" "api_storage" {
+  bucket = google_storage_bucket.images.name
+  role   = "roles/storage.objectAdmin"
+  member = "serviceAccount:${google_service_account.api_sa.email}"
+}
+
+resource "google_secret_manager_secret_iam_member" "api_db_password" {
+  secret_id = google_secret_manager_secret.db_password.id
+  role      = "roles/secretmanager.secretAccessor"
+  member    = "serviceAccount:${google_service_account.api_sa.email}"
+}
+
+// API must be able to sign URLs
+resource "google_service_account_iam_member" "api_self_token_creator" {
+  service_account_id = google_service_account.api_sa.name
+  role               = "roles/iam.serviceAccountTokenCreator"
+  member             = "serviceAccount:${google_service_account.api_sa.email}"
 }
 
 resource "google_cloud_run_v2_service" "ml" {
   name                = "climbing-ml"
   location            = var.default_region
   deletion_protection = false
-  ingress             = "INGRESS_TRAFFIC_ALL"
-
+  ingress             = "INGRESS_TRAFFIC_INTERNAL_ONLY"
   scaling {
     max_instance_count = 2
     # to add for demo
@@ -196,6 +213,10 @@ resource "google_cloud_run_v2_service" "api" {
       env {
         name  = "AllowedOrigins"
         value = "https://climbing-app-swart.vercel.app,http://localhost:5173"
+      }
+      env {
+        name  = "SIGNED_URL_TTL_MINUTES"
+        value = "60"
       }
       env {
         name  = "ML_SERVICE_URL"

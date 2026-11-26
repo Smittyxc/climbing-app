@@ -225,11 +225,18 @@ service account for deployments; keep `api-service-account`/`ml-service-account`
 
 ## 12. Hardening checklist (quick wins, in order)
 
-- [ ] `climbing-ml --ingress=internal` (§2)
-- [ ] Cloud SQL: disable public IP + serverless VPC connector (§3)
+- [x] `climbing-ml --ingress=internal` (§2) — `INGRESS_TRAFFIC_INTERNAL_ONLY` in Terraform,
+      applied 2026-11-26.
+- [ ] Cloud SQL: disable public IP + serverless VPC connector (§3) — **deferred**: a bare
+      `ipv4_enabled = false` is invalid (instance needs ≥1 connectivity path). Doing it
+      properly requires Private Service Access (reserved range + service networking
+      peering) + VPC connector + egress on the API service — planned as its own change.
 - [ ] Cloud SQL: `--ssl-mode=ENCRYPTED_ONLY` (§3)
-- [ ] Bucket: `--public-access-prevention` + CORS to real origin (§4)
-- [ ] IAM: scope `storage.objectAdmin` and `secretAccessor` to the specific resource (§5)
+- [x] Bucket: `--public-access-prevention` + CORS to real origin (§4) — PAP `enforced` in
+      Terraform; CORS allows the Vercel origin + `http://localhost:5173` for local dev.
+- [x] IAM: scope `storage.objectAdmin` and `secretAccessor` to the specific resource (§5)
+      — done 2026-11-26: bucket-level `objectAdmin`, secret-level `secretAccessor`,
+      `serviceAccountTokenCreator` self-granted; project-level now `cloudsql.client` only.
 - [x] API `AllowedOrigins` = real Vercel origin, not `*` (§8)
 - [ ] Firebase **App Check** enabled + verified server-side (§7)
 - [ ] API rate limiting on upload (§9)

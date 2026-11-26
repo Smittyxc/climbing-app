@@ -16,7 +16,6 @@ public interface IBoardService
 public class BoardService : IBoardService
 {
     private readonly TimeSpan _urlTtl;
-
     private readonly AppDbContext _db;
     private readonly IStorageService _storage;
     private readonly IDetectorClient _detector;

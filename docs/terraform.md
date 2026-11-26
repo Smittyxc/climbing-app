@@ -93,7 +93,7 @@ Notes per milestone:
 | SA | Job | Key grants |
 |----|-----|-----------|
 | `cloudbuild-trigger` | builds images, runs migrations, deploys | `cloudbuild.builds.builder`, `run.admin`, actAs on both runtime SAs |
-| `api-service-account` | runs the API | `cloudsql.client`, `storage.objectAdmin`, `secretAccessor`, `serviceAccountTokenCreator`, invoker on ML |
+| `api-service-account` | runs the API | `cloudsql.client` (project); `storage.objectAdmin` (bucket only), `secretAccessor` (DB password secret only), `serviceAccountTokenCreator` (self, for GCS signing), invoker on ML |
 | `ml-service-account` | runs the ML service | none |
 | default compute SA | unused | legacy `editor` (do not assign to services) |
 
