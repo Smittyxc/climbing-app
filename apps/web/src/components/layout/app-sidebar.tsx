@@ -30,7 +30,7 @@ const data = {
   navMain: [
     {
       title: "Home",
-      url: "/protected",
+      url: "/home",
       icon: Home,
     },
     {

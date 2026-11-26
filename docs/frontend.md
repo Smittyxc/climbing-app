@@ -60,9 +60,10 @@ Page (useQuery / useMutation)
 
 `Providers.tsx` wraps the tree in `SessionProvider` (in `context/SessionContext.tsx`):
 - `onAuthStateChanged` populates `session = { user: { id, email, user_metadata } }`.
-- `getUserProfile()` (→ `GET /api/user`) returns the profile row the API upserts on first
-  call; the fetch gates app loading (its data is currently unused by the context).
-- While auth/profile load, `LoadingPage` is shown.
+- It does **not** fetch the profile: the API's `FirebaseAuthMiddleware` upserts the
+  `users` row on every authed request, and no page needs profile data before rendering
+  (the old `default_board_id` hydration was the reason it did — removed with the setting).
+- While auth state resolves, `LoadingPage` is shown.
 - `signOutUser()` calls Firebase `signOut`.
 
 `AuthPage` uses `signInWithEmailAndPassword` / `createUserWithEmailAndPassword` +
@@ -77,7 +78,7 @@ shell for protected pages.
 |------|------|---------|
 | `/` | `HomePage` | public landing |
 | `/auth` | `AuthPage` | login / register |
-| `/protected` | `ProtectedPage` | dashboard: welcome + quick links |
+| `/home` | `HomePage` | dashboard: welcome + quick links |
 | `/boards` | `BoardBuilderPage` | create board (upload + auto-detect), list boards, delete a board |
 | `/routes` | `RoutePage` | list routes (filter by board); pick a board to start a new route |
 | `/routes/:boardId/:routeId` | `RouteBuilderPage` | build/edit a route (`routeId = new` to create) |

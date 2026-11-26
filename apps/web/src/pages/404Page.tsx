@@ -1,13 +1,14 @@
+import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
 
 const NotFoundPage: React.FC = () => {
   return (
-    <main>
-      <section className="main-container">
-        <h1 className="header-text">404 Page Not Found</h1>
-        <Link to="/">Go back to Home</Link>
-      </section>
-    </main>
+    <div className="w-full min-h-screen gap-4 flex flex-col items-center justify-center">
+      <h1 className="header-text">Whoops! This page doesn't exist.</h1>
+      <Button className="w-fit">
+        <Link to="/home">Go back to Home</Link>
+      </Button>
+    </div>
   );
 };
 

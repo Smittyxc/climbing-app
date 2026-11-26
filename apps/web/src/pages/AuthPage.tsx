@@ -77,7 +77,7 @@ export function AuthPage() {
 
   useEffect(() => {
     if (session) {
-      navigate("/protected");
+      navigate("/home");
     }
   }, [session, navigate]);
 
@@ -87,7 +87,7 @@ export function AuthPage() {
         <Tabs defaultValue="login" className="w-full">
           <div className="flex flex-col items-center gap-2 mb-2 text-center">
             <img src="/logo.png" alt="logo" width={150} height={150} />
-            <h1 className="text-2xl font-bold  text-primary">Hazel Climbing</h1>
+            <h1 className="text-2xl font-bold  text-primary">Garage Grind</h1>
             <p className="text-primary opacity-80 font-medium">
               Build - Set - Send
             </p>
@@ -108,6 +108,8 @@ export function AuthPage() {
                     type="email"
                     placeholder="m@example.com"
                     value={email}
+                    className="text-sm"
+
                     onChange={(e) => setEmail(e.target.value)}
                     required
                   />
@@ -120,6 +122,7 @@ export function AuthPage() {
                     id="login-password"
                     type="password"
                     value={password}
+                    className="text-sm"
                     onChange={(e) => setPassword(e.target.value)}
                     required
                   />

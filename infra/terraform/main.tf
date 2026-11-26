@@ -37,7 +37,7 @@ resource "google_storage_bucket" "images" {
   uniform_bucket_level_access = true
   // Frontend renders image in Konva, CORS needed
   cors {
-    origin          = ["https://climbing-app-swart.vercel.app"]
+    origin          = ["https://climbing-app-swart.vercel.app", "http://localhost:5173"]
     method          = ["GET"]
     response_header = ["Content-Type"]
     max_age_seconds = 3600

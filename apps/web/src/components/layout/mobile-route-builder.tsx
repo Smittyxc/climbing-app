@@ -67,10 +67,10 @@ export default function MobileRouteBuilder({
               <Label htmlFor="name">Route Name</Label>
               <Input
                 id="name"
-                placeholder="e.g. The Pink One"
+                placeholder="e.g. Burden of Dreams"
                 value={routeName}
                 onChange={(e) => setRouteName(e.target.value)}
-                className=""
+                className="text-sm"
               />
             </div>
             <div className="space-y-2">

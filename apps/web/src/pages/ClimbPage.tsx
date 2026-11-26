@@ -126,8 +126,11 @@ export default function ClimbPage() {
               >
                 <div className="p-4 border rounded-lg flex items-center justify-between bg-card hover:border-primary/50 hover:bg-accent transition-all shadow-sm">
                   <div className="flex flex-col min-w-0">
-                    <span className="font-semibold text-card-foreground group-hover:text-accent-foreground truncate">
+                    <span className="flex items-center gap-2 font-semibold text-card-foreground group-hover:text-accent-foreground truncate">
                       {route.name}
+                      {sentRouteIds.has(route.id) && (
+                        <CheckCircle2 className="size-4 text-emerald-500 shrink-0" aria-label="Sent" />
+                      )}
                     </span>
                     {route.board_id && (
                       <span className="text-xs text-muted-foreground truncate">
@@ -140,9 +143,7 @@ export default function ClimbPage() {
                       {route.grade}
                     </span>
                   )}
-                  {sentRouteIds.has(route.id) && (
-                    <CheckCircle2 className="w-5 h-5 text-emerald-500 shrink-0" aria-label="Sent" />
-                  )}
+
                 </div>
               </Link>
             ))}

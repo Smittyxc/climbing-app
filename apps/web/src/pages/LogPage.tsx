@@ -1,17 +1,17 @@
 import { useSession } from '@/context/SessionContext';
 import { getSends, deleteSend } from '@/api/queries';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Link } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { Trash2, Trophy } from 'lucide-react';
 import { toast } from 'sonner';
+import { useState } from 'react';
 
 export default function LogPage() {
   const { session } = useSession();
   const user = session?.user;
   const queryClient = useQueryClient();
-
+  const [selectedRoute, setSelectedRoute] = useState<string | null>(null);
   const {
     data: sends = [],
     isLoading,
@@ -23,11 +23,17 @@ export default function LogPage() {
     enabled: !!user?.id
   });
 
+  const handleSelectSend = (id: string) => {
+    if (id === selectedRoute) {
+      setSelectedRoute(null);
+      return;
+    }
+    setSelectedRoute(id);
+  }
   const deleteSendMutation = useMutation({
     mutationFn: (sendId: string) => deleteSend(sendId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['sends'] });
-      toast.success('Removed send');
     },
     onError: () => toast.error('Failed to remove send'),
   });
@@ -39,7 +45,7 @@ export default function LogPage() {
         <h1 className="text-3xl font-bold tracking-tight">Send Log</h1>
       </header>
 
-      <main className="flex-1 overflow-y-auto p-6 space-y-4 pb-24 md:pb-6">
+      <div className="flex-1 overflow-y-auto p-6 space-y-4 pb-24 md:pb-6">
         {isLoading ? (
           <div className="space-y-3">
             <Skeleton className="h-16 w-full rounded-lg" />
@@ -64,11 +70,9 @@ export default function LogPage() {
               <div
                 key={send.id}
                 className="p-4 border rounded-lg flex items-center justify-between gap-3 bg-card shadow-sm"
+                onClick={() => handleSelectSend(send.id)}
               >
-                <Link
-                  to={send.board_id ? `/climb/${send.board_id}/${send.route_id}` : '/climb'}
-                  className="flex flex-col min-w-0 flex-1 group"
-                >
+                <div className="flex flex-col min-w-0 flex-1 group">
                   <span className="font-semibold text-card-foreground group-hover:text-accent-foreground truncate">
                     {send.route_name}
                   </span>
@@ -76,12 +80,14 @@ export default function LogPage() {
                     {[
                       send.board_name ?? 'Unknown board',
                       new Date(send.sent_at).toLocaleDateString(),
-                      send.attempts !== null
-                        ? `${send.attempts} attempt${send.attempts === 1 ? '' : 's'}`
-                        : null,
                     ].filter(Boolean).join(' · ')}
                   </span>
-                </Link>
+                  {send.attempts !== null &&
+                    <span className="text-xs text-muted-foreground truncate">
+                      {send.attempts} attempt{send.attempts === 1 ? '' : 's'}
+                    </span>
+                  }
+                </div>
 
                 {send.grade && (
                   <span className="text-sm font-medium bg-secondary text-secondary-foreground px-2.5 py-1 rounded-md">
@@ -89,22 +95,23 @@ export default function LogPage() {
                   </span>
                 )}
 
-                <Button
-                  size="icon"
-                  variant="ghost"
-                  className="h-8 w-8 text-red-500 hover:text-red-400 hover:bg-red-500/10 shrink-0"
-                  onClick={() => deleteSendMutation.mutate(send.id)}
-                  disabled={deleteSendMutation.isPending}
-                  aria-label="Remove send"
-                  title="Remove send"
-                >
-                  <Trash2 className="h-4 w-4" />
-                </Button>
+                {selectedRoute === send.id &&
+                  <Button
+                    size="icon"
+                    variant="ghost"
+                    className="h-8 w-8 text-red-500 hover:text-red-400 hover:bg-red-500/10 shrink-0"
+                    onClick={() => deleteSendMutation.mutate(send.id)}
+                    disabled={deleteSendMutation.isPending}
+                    aria-label="Remove send"
+                    title="Remove send"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </Button>}
               </div>
             ))}
           </div>
         )}
-      </main>
+      </div>
     </div>
   );
 }

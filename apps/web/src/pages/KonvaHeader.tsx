@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { useState } from "react";
+import { Label } from "@/components/ui/label";
 
 interface KonvaHeaderProps {
   name: string;
@@ -33,6 +34,7 @@ export default function KonvaHeader({
   const link = isViewOnly ? '/climb' : '/routes'
   const { routeId } = useParams();
   const [attempts, setAttempts] = useState('');
+  const [isOpen, setIsOpen] = useState(false);
 
   const addSendMutation = useMutation({
     mutationFn: () => {
@@ -42,7 +44,7 @@ export default function KonvaHeader({
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['sends'] });
       setAttempts('');
-      toast.success(`Logged a send of ${name}!`);
+      setIsOpen(false);
     },
     onError: () => toast.error('Failed to log send'),
   });
@@ -56,7 +58,6 @@ export default function KonvaHeader({
       return
     }
 
-    toast.success(`Deleted ${name}`)
     navigate('/routes')
   }
 
@@ -93,7 +94,7 @@ export default function KonvaHeader({
       {/* Right Column: Log Ascent Button */}
       <div className="flex justify-end">
         {isViewOnly ? (
-          <Dialog>
+          <Dialog open={isOpen} onOpenChange={setIsOpen}>
             <DialogTrigger asChild>
               <button
                 className="p-2 -mr-2 rounded-full text-emerald-500 hover:text-emerald-400 hover:bg-emerald-500/10 transition-colors flex items-center justify-center"
@@ -112,14 +113,15 @@ export default function KonvaHeader({
                 </DialogDescription>
               </DialogHeader>
 
-              <div className="flex items-center gap-2 mt-2">
-                <Input
-                  type="number"
-                  min={1}
-                  placeholder="Attempts (optional)"
-                  value={attempts}
-                  onChange={(e) => setAttempts(e.target.value)}
-                />
+              <div className="flex items-end justify-center gap-2 mt-2">
+                <div className="space-y-1">
+                  <Label>Attempts</Label>
+                  <Input
+                    value={attempts}
+                    onChange={(e) => setAttempts(e.target.value)}
+                    className="w-20"
+                  />
+                </div>
                 <Button
                   onClick={() => addSendMutation.mutate()}
                   disabled={addSendMutation.isPending}

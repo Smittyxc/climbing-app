@@ -26,14 +26,12 @@ export default function RouteBuilder() {
   const { session } = useSession();
   const user = session?.user;
 
-  // Local Form State
   const [routeHolds, setRouteHolds] = useState<Record<string, HoldType>>({});
   const [routeName, setRouteName] = useState("");
   const [routeGrade, setRouteGrade] = useState("");
   const [routeDetails, setRouteDetails] = useState<Route>();
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
 
-  // 1. QUERY: Fetch the Board Data
   const {
     data: boardData,
     isLoading: isLoadingBoard
@@ -43,7 +41,6 @@ export default function RouteBuilder() {
     enabled: !!boardId, // Only run if we have a boardId
   });
 
-  // 2. QUERY: Fetch the Route Data (Only if editing an existing route)
   const {
     data: existingRouteData,
     isLoading: isLoadingRoute
@@ -77,7 +74,6 @@ export default function RouteBuilder() {
     }
   }, [existingRouteData]);
 
-  // Handle saving/updating the route
   const saveRouteMutation = useMutation({
     mutationFn: async () => {
       if (!user?.id) throw new Error("User not logged in");
@@ -88,16 +84,13 @@ export default function RouteBuilder() {
       let finalRouteId = routeId;
 
       if (routeId === 'new') {
-        // CREATE
         const routeData = await saveRoute(boardId, routeName, routeGrade);
         finalRouteId = routeData.id;
       } else if (routeId) {
-        // EDIT
         await updateRoute(routeId, routeName, routeGrade);
         await deleteRouteHolds(routeId);
       }
 
-      // INSERT HOLDS
       const payload: RouteHoldInsert[] = activeHolds.map(([holdId, type]) => ({
         route_id: finalRouteId as string,
         hold_id: holdId,
@@ -108,13 +101,9 @@ export default function RouteBuilder() {
       return finalRouteId;
     },
     onSuccess: () => {
-      toast.success("Successfully saved route!");
       setIsDrawerOpen(false);
-
-      // Invalidate the route list so the new/edited route shows up immediately
       queryClient.invalidateQueries({ queryKey: ['routes', user?.id] });
 
-      // If we edited an existing route, invalidate its specific cache too
       if (routeId !== 'new') {
         queryClient.invalidateQueries({ queryKey: ['route', routeId] });
       }
@@ -149,11 +138,9 @@ export default function RouteBuilder() {
       return;
     }
 
-    // If validations pass, trigger the mutation
     saveRouteMutation.mutate();
   };
 
-  // Derive total loading state
   const isLoading = isLoadingBoard || isLoadingRoute;
 
   return (
@@ -178,7 +165,7 @@ export default function RouteBuilder() {
             routeGrade={routeGrade}
             setRouteGrade={setRouteGrade}
             handleSaveRoute={handleValidationAndSave}
-            isSubmitting={saveRouteMutation.isPending} // Pass this down to disable the save button!
+            isSubmitting={saveRouteMutation.isPending}
           />
         </>
       )}

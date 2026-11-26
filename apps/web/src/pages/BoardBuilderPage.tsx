@@ -62,7 +62,6 @@ export default function BoardBuilder() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['boards', user?.id] });
       queryClient.invalidateQueries({ queryKey: ['routes', user?.id] });
-      toast.success('Deleted board');
     },
     onError: () => toast.error('Failed to delete board'),
   });
@@ -78,7 +77,6 @@ export default function BoardBuilder() {
 
       <main className="flex-1 overflow-y-auto p-6 space-y-10 pb-24">
 
-        {/* --- CREATE BOARD SECTION --- */}
         <section className="space-y-6">
           <div>
             <h2 className="text-xl font-semibold tracking-tight">Create a New Board</h2>
@@ -140,7 +138,6 @@ export default function BoardBuilder() {
 
         <hr className="border-border" />
 
-        {/* --- YOUR BOARDS SECTION --- */}
         <section className="space-y-4">
           <div>
             <h2 className="text-xl font-semibold tracking-tight">Your Boards</h2>

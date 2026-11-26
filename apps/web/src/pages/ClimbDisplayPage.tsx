@@ -58,10 +58,7 @@ export default function ClimbDisplay() {
           isViewOnly={true}
           routeDetails={data?.routeDetails || null}
         />
-
       )}
-
     </div>
-
   );
 }

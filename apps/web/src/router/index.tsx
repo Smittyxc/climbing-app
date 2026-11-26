@@ -1,6 +1,5 @@
 import { createBrowserRouter } from "react-router-dom";
 import HomePage from "../pages/HomePage.tsx";
-import ProtectedPage from "../pages/ProtectedPage.tsx";
 import NotFoundPage from "../pages/404Page.tsx";
 import AuthProtectedRoute from "./AuthProtectedRoute.tsx";
 import Providers from "../Providers.tsx";
@@ -11,6 +10,7 @@ import RoutesPage from "@/pages/RoutePage.tsx";
 import ClimbPage from "@/pages/ClimbPage.tsx";
 import ClimbDisplay from "@/pages/ClimbDisplayPage.tsx";
 import LogPage from "@/pages/LogPage.tsx";
+import LandingPage from "../pages/LandingPage.tsx";
 
 const router = createBrowserRouter([
   {
@@ -20,7 +20,7 @@ const router = createBrowserRouter([
       // Public routes
       {
         path: "/",
-        element: <HomePage />,
+        element: <LandingPage />,
       },
       {
         path: "/auth",
@@ -32,8 +32,8 @@ const router = createBrowserRouter([
         element: <AuthProtectedRoute />,
         children: [
           {
-            path: "/protected",
-            element: <ProtectedPage />,
+            path: "/home",
+            element: <HomePage />,
           },
           {
             path: "/routes",
