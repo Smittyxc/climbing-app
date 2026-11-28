@@ -12,7 +12,6 @@ public class UserService
 
     /// <summary>
     /// Returns the local profile row for a Firebase user, creating it on first login.
-    /// Replaces Supabase's handle_new_user() trigger.
     /// </summary>
     public async Task<UserProfile> GetOrCreateAsync(string uid, string? email, CancellationToken ct)
     {

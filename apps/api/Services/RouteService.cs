@@ -34,13 +34,13 @@ public class RouteService : IRouteService
             .OrderByDescending(r => r.CreatedAt)
             .ToListAsync(ct);
 
-        return routes.Select(ToDto).ToList();
+        return routes.Select(Mapping.ToRouteDto).ToList();
     }
 
     public async Task<RouteDto?> GetRouteAsync(string uid, Guid id, CancellationToken ct)
     {
         var route = await _db.Routes.FirstOrDefaultAsync(r => r.Id == id && r.UserId == uid, ct);
-        return route is null ? null : ToDto(route);
+        return route is null ? null : Mapping.ToRouteDto(route);
     }
 
     public async Task<List<RouteHoldDto>?> GetRouteHoldsAsync(string uid, Guid routeId, CancellationToken ct)
@@ -73,7 +73,7 @@ public class RouteService : IRouteService
             RouteId = rh.RouteId,
             HoldId = rh.HoldId,
             Type = TypeToString(rh.Type),
-            Hold = rh.Hold.ToDto(),
+            Hold = rh.Hold.ToHoldDto(),
         }).ToList();
     }
 
@@ -97,7 +97,7 @@ public class RouteService : IRouteService
 
         _db.Routes.Add(route);
         await _db.SaveChangesAsync(ct);
-        return ToDto(route);
+        return Mapping.ToRouteDto(route);
     }
 
     public async Task<bool> UpdateAsync(string uid, Guid id, UpdateRouteRequest request, CancellationToken ct)
@@ -159,7 +159,7 @@ public class RouteService : IRouteService
             .OrderByDescending(s => s.SentAt)
             .ToListAsync(ct);
 
-        return sends.Select(s => ToSendDto(s, s.Route)).ToList();
+        return sends.Select(s => Mapping.ToSendDto(s, s.Route)).ToList();
     }
 
     public async Task<SendDto?> AddSendAsync(string uid, Guid routeId, int? attempts, CancellationToken ct)
@@ -178,7 +178,7 @@ public class RouteService : IRouteService
         };
         _db.RouteSends.Add(send);
         await _db.SaveChangesAsync(ct);
-        return ToSendDto(send, route);
+        return Mapping.ToSendDto(send, route);
     }
 
     public async Task<bool> DeleteSendAsync(string uid, Guid sendId, CancellationToken ct)
@@ -201,25 +201,4 @@ public class RouteService : IRouteService
     private static string? TypeToString(HoldType? type)
         => type.HasValue ? type.Value.ToString().ToLowerInvariant() : null;
 
-    private static RouteDto ToDto(ClimbRoute r) => new()
-    {
-        Id = r.Id,
-        BoardId = r.BoardId,
-        UserId = r.UserId,
-        Name = r.Name,
-        Grade = r.Grade,
-        CreatedAt = r.CreatedAt,
-    };
-
-    private static SendDto ToSendDto(RouteSend send, ClimbRoute route) => new()
-    {
-        Id = send.Id,
-        RouteId = send.RouteId,
-        RouteName = route.Name,
-        Grade = route.Grade,
-        BoardId = route.BoardId,
-        BoardName = route.Board?.Name,
-        SentAt = send.SentAt,
-        Attempts = send.Attempts,
-    };
 }

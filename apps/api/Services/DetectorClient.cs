@@ -57,7 +57,7 @@ public class DetectorClient : IDetectorClient
     private async Task<string?> GetIdTokenAsync(CancellationToken ct)
     {
         // Cloud Run metadata server issues an audience-scoped identity token for the
-        // runtime service account. Absent off-GCP (e.g. local dev), so ML is called unauthenticated.
+        // runtime service account. Metadata server is only accessible within the Cloud Project.
         try
         {
             using var metadata = new HttpClient { Timeout = TimeSpan.FromSeconds(3) };

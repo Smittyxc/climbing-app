@@ -136,6 +136,6 @@ public class BoardService : IBoardService
         ImageWidth = b.ImageWidth,
         ImageHeight = b.ImageHeight,
         CreatedAt = b.CreatedAt,
-        Holds = includeHolds ? b.Holds.Select(h => h.ToDto()).ToList() : null,
+        Holds = includeHolds ? b.Holds.Select(h => h.ToHoldDto()).ToList() : null,
     };
 }
